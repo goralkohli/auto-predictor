@@ -18,6 +18,7 @@ from email_notifier import (
     save_email_config,
     send_bet_alert_email,
 )
+from srl_ipl_watcher import check_sportradar_ipl
 from unified_engine import LEAGUES, UnifiedEngine
 
 
@@ -195,6 +196,13 @@ def api_duel_log():
         return jsonify({"created": created, "duel_scoreboard": get_scoreboard(log_dir)})
     except Exception as e:
         return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/check-srl-ipl", methods=["GET", "POST"])
+def api_check_srl_ipl():
+    notify = request.args.get("notify", "true").lower() != "false"
+    res = check_sportradar_ipl(engine, notify=notify)
+    return jsonify(res)
 
 
 if __name__ == "__main__":

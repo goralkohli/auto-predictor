@@ -116,6 +116,7 @@
         <option value="INT">INT (Markov + Pattern)</option>
       </select>
       <button class="btn btn-green" id="syncBtn" onclick="syncAndGrade()">Sync Results &amp; Grade (-C/-IC)</button>
+      <button class="btn btn-primary" onclick="checkSrlIpl()">Check Sportradar IPL Toss</button>
       <button class="btn btn-secondary" id="retrainBtn" onclick="retrainML()">Retrain ML</button>
     </div>
   </div>
@@ -752,6 +753,13 @@ async function retrainML() {
   });
   const data = await res.json();
   setStatus('ML retrained: ' + JSON.stringify(data.retrain));
+}
+
+async function checkSrlIpl() {
+  setStatus('Checking Sportradar for live IPL SRL toss...');
+  const res = await fetch('/api/check-srl-ipl', { method: 'POST' });
+  const d = await res.json();
+  setStatus(`Sportradar IPL checked (${d.ipl_events_found} events). New tosses detected: ${d.new_toss_detected}, Emails sent: ${d.emailed}.`);
 }
 
 loadState();

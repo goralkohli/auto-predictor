@@ -1,0 +1,65 @@
+{
+  "77439946": {
+    "match_id": "21122603",
+    "fixture": "SRH-LSG(1330)",
+    "toss": "LSG (AWAY) chose Bat",
+    "consensus": "SPLIT",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:24.471220"
+  },
+  "77439952": {
+    "match_id": "22122602",
+    "fixture": "GT-MI(0830)",
+    "toss": "MI (AWAY) chose Bat",
+    "consensus": "ALL 4 AGREE: A",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:25.184075"
+  },
+  "77439950": {
+    "match_id": "22122601",
+    "fixture": "DC-PBKS(0030)",
+    "toss": "PBKS (AWAY) chose Bat",
+    "consensus": "MAJORITY (3/4): H",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:25.927332"
+  },
+  "77439948": {
+    "match_id": "21122604",
+    "fixture": "CSK-RR(1930)",
+    "toss": "RR (AWAY) chose Bowl",
+    "consensus": "ALL 4 AGREE: A",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:26.683475"
+  },
+  "77439944": {
+    "match_id": "21122602",
+    "fixture": "MI-KKR(0830)",
+    "toss": "KKR (AWAY) chose Bat",
+    "consensus": "ALL 4 AGREE: A",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:27.420362"
+  },
+  "77439942": {
+    "match_id": "21122601",
+    "fixture": "PBKS-GT(0030)",
+    "toss": "GT (AWAY) chose Bowl",
+    "consensus": "MAJORITY (3/4): A",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:28.095585"
+  },
+  "77439954": {
+    "match_id": "22122603",
+    "fixture": "KKR-SRH(1330)",
+    "toss": "KKR (HOME) chose Bat",
+    "consensus": "ALL 4 AGREE: A",
+    "status": 3,
+    "emailed": false,
+    "checked_at": "2026-12-22T21:00:28.692443"
+  }
+}
