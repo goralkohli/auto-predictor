@@ -1,0 +1,7 @@
+21122601	H-L-50.2-IC		N/A		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC
+21122602	H-L-53.8-C		N/A		T(H)-C		T(H)-C		T(H)-C		T(H)-C		T(H)-C
+21122603	A-L-52.9-C		N/A		T(A)-C		T(A)-C		T(A)-C		T(A)-C		T(A)-C
+21122604	A-L-51.7-C		N/A		T(A)-C		T(A)-C		T(A)-C		T(A)-C		T(A)-C
+
+22122601	A-M-60.5-IC		T(A)-IC		T(A)-IC		T(A)-IC		T(A)-IC		T(A)-IC		T(A)-IC
+22122602	H-M-59.3-IC		N/A		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC

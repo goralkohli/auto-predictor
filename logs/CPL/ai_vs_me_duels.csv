@@ -1,0 +1,2 @@
+match_id,date,fixture,home_odds,away_odds,ai_side,ai_odds,ai_stake,ai_tier,user_side,user_odds,user_stake,actual_winner,ai_status,ai_pnl,user_status,user_pnl
+21122604,2026-12-21,ABF-GAW(2330),2.05,1.70,SKIP,0.00,0.00,SKIP,AWAY,1.70,5000.00,AWAY,SKIP,0.00,WON,3500.00

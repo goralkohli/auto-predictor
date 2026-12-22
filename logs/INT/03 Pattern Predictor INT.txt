@@ -1,0 +1,8 @@
+21222604	A-M-60.5-C		N/A		T(A)-C		T(A)-C		T(A)-C		T(A)-C		T(A)-C
+
+21122605	A-M-56.4-C		N/A		T(A)-C		T(A)-C		T(A)-C		T(A)-C		T(A)-C
+
+22122601	H-M-57.7-IC		N/A		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC
+22122602	H-M-59.7-IC		N/A		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC		T(H)-IC
+22122603	H-M-58.7-C		N/A		T(H)-C		T(H)-C		T(H)-C		T(H)-C		T(H)-C
+22122604	A-M-58.6-IC		N/A		T(A)-IC		T(A)-IC		T(A)-IC		T(A)-IC		T(A)-IC

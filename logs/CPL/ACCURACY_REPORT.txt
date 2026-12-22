@@ -1,0 +1,23 @@
+==================================================================================
+SRL UNIFIED AUTO-PREDICTOR — CPL ACCURACY REPORT
+Generated: 2026-12-22 16:00
+==================================================================================
+
+1. OVERALL ACCURACY (ALL GRADED PREDICTIONS)
+----------------------------------------------------------------------------------
+  01 Cricket Analytics       :  50.0% (3C / 3IC / 6 Total)
+  02 Pattern App ML (Master) :  83.3% (5C / 1IC / 6 Total)
+  03 Pattern Predictor (Main):  50.0% (3C / 3IC / 6 Total)
+  04 LSTM                    : 100.0% (4C / 0IC / 4 Total)
+  All 3 Agree (01-03)        :  50.0% (1C / 1IC / 2 Total)
+
+2. WEEKLY ACCURACY (MONDAY TO SUNDAY)
+----------------------------------------------------------------------------------
+  Week: 21 Dec - 27 Dec 2026 (This Week)
+    01 Cricket Analytics       :  50.0% (3C / 3IC / 6 Total)
+    02 Pattern App ML (Master) :  83.3% (5C / 1IC / 6 Total)
+    03 Pattern Predictor (Main):  50.0% (3C / 3IC / 6 Total)
+    04 LSTM                    : 100.0% (4C / 0IC / 4 Total)
+    All 3 Agree (01-03)        :  50.0% (1C / 1IC / 2 Total)
+
+==================================================================================

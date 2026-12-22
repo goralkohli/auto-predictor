@@ -1,0 +1,23 @@
+==================================================================================
+SRL UNIFIED AUTO-PREDICTOR — IPL ACCURACY REPORT
+Generated: 2026-12-22 15:57
+==================================================================================
+
+1. OVERALL ACCURACY (ALL GRADED PREDICTIONS)
+----------------------------------------------------------------------------------
+  01 Cricket Analytics       :  42.9% (3C / 4IC / 7 Total)
+  02 Pattern App ML (Master) :  42.9% (3C / 4IC / 7 Total)
+  03 Pattern Predictor (Main):  71.4% (5C / 2IC / 7 Total)
+  04 LSTM                    :  75.0% (3C / 1IC / 4 Total)
+  All 3 Agree (01-03)        :  50.0% (1C / 1IC / 2 Total)
+
+2. WEEKLY ACCURACY (MONDAY TO SUNDAY)
+----------------------------------------------------------------------------------
+  Week: 21 Dec - 27 Dec 2026 (This Week)
+    01 Cricket Analytics       :  42.9% (3C / 4IC / 7 Total)
+    02 Pattern App ML (Master) :  42.9% (3C / 4IC / 7 Total)
+    03 Pattern Predictor (Main):  71.4% (5C / 2IC / 7 Total)
+    04 LSTM                    :  75.0% (3C / 1IC / 4 Total)
+    All 3 Agree (01-03)        :  50.0% (1C / 1IC / 2 Total)
+
+==================================================================================

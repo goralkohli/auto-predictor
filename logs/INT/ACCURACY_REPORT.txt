@@ -1,0 +1,19 @@
+==================================================================================
+SRL UNIFIED AUTO-PREDICTOR — INT ACCURACY REPORT
+Generated: 2026-12-22 19:41
+==================================================================================
+
+1. OVERALL ACCURACY (ALL GRADED PREDICTIONS)
+----------------------------------------------------------------------------------
+  Markov Chain               :   0.0% (0C / 5IC / 5 Total)
+  Pattern Predictor (Main)   :  40.0% (2C / 3IC / 5 Total)
+  Both Agree (Consensus)     :   0.0% (0C / 3IC / 3 Total)
+
+2. WEEKLY ACCURACY (MONDAY TO SUNDAY)
+----------------------------------------------------------------------------------
+  Week: 21 Dec - 27 Dec 2026 (This Week)
+    Markov Chain               :   0.0% (0C / 5IC / 5 Total)
+    Pattern Predictor (Main)   :  40.0% (2C / 3IC / 5 Total)
+    Both Agree (Consensus)     :   0.0% (0C / 3IC / 3 Total)
+
+==================================================================================
