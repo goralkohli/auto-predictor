@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRL Unified Auto-Predictor</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface2: #090e1a;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #16a34a;
+      --green-text: #4ade80;
+      --red-text: #f87171;
+      --amber-text: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.4;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title { font-size: 20px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-height: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-secondary { background: #293548; color: #e2e8f0; }
+    .btn-secondary:hover { background: #36455d; }
+    select, input {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      min-height: 40px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .controls select { width: auto; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; }
+    .card h3 { margin: 0 0 8px 0; font-size: 14px; }
+    .main-split {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .acc-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    .form-row { margin-bottom: 10px; }
+
+    .status-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: none;
+    }
+    .status-bar.show { display: block; }
+
+    .consensus {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid var(--accent);
+    }
+    .pred-box, .acc-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .pred-box h3 { margin: 0 0 6px 0; font-size: 12.5px; color: var(--muted); }
+    .big-tok { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .kv {
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .acc-label { font-size: 11.5px; color: var(--muted); }
+    .acc-pct { font-size: 22px; font-weight: 700; margin: 4px 0; }
+    .acc-sub { font-size: 11.5px; color: var(--muted); }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+    .good { color: var(--green-text); font-weight: 600; }
+    .bad { color: var(--red-text); font-weight: 600; }
+    .mid { color: var(--amber-text); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      margin-left: 6px;
+    }
+    pre.report {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 0;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 920px) {
+      .main-split { grid-template-columns: 1fr; }
+      .acc-cards { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .title { font-size: 18px; }
+      .controls { width: 100%; }
+      .controls .btn { flex: 1 1 auto; font-size: 12px; padding: 9px 10px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .acc-cards { grid-template-columns: 1fr 1fr; }
+      #predGrid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <div class="title">SRL Unified Auto-Predictor</div>
+      <div class="subtitle">IPL • CPL • INT | Predictions, Smart Betting, AI vs Me &amp; Accuracy</div>
+    </div>
+    <div class="controls">
+      <select id="leagueSelect" onchange="loadState()">
+        <option value="CPL">CPL</option>
+        <option value="IPL">IPL</option>
+        <option value="INT">INT (Markov + Pattern)</option>
+      </select>
+      <button class="btn btn-primary" onclick="checkSrlIpl()">Check IPL Toss</button>
+      <button class="btn btn-green" id="syncBtn" onclick="syncAndGrade()">Sync &amp; Grade</button>
+      <button class="btn btn-secondary" id="retrainBtn" onclick="retrainML()">Retrain ML</button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="statusBar" style="margin-bottom:12px;"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabPredict', this)">Predict &amp; Bet</button>
+    <button class="tab-btn" onclick="switchTab('tabAccuracy', this)">Accuracy &amp; Report</button>
+    <button class="tab-btn" onclick="switchTab('tabDuel', this)">AI vs Me</button>
+    <button class="tab-btn" onclick="switchTab('tabEmail', this)">Email &amp; Alerts</button>
+  </div>
+
+  <!-- TAB 1: PREDICT & BET -->
+  <div id="tabPredict" class="tab-panel active">
+    <div class="main-split">
+      <div class="card">
+        <h2>Match Input</h2>
+        <div class="form-row" id="upcomingRow" style="display:none;">
+          <label>Quick-Fill Upcoming Match</label>
+          <select id="upcomingSelect" onchange="fillUpcoming()">
+            <option value="">-- Select upcoming match --</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Match ID (DDMMYYNN)</label>
+            <input id="matchId" placeholder="22122601" />
+          </div>
+          <div class="form-row">
+            <label>Time Slot</label>
+            <select id="timeSlot"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Home Team</label>
+            <select id="homeTeam"></select>
+          </div>
+          <div class="form-row">
+            <label>Away Team</label>
+            <select id="awayTeam"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Toss Winner</label>
+            <select id="tossSide">
+              <option value="HOME">HOME</option>
+              <option value="AWAY">AWAY</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Toss Decision</label>
+            <select id="tossDecision">
+              <option value="BAT">Bat</option>
+              <option value="BOWL">Bowl</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="runPredict(false)">Predict (Preview)</button>
+          <button class="btn btn-green" onclick="runPredict(true)">Predict &amp; Save</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="predCard" style="display:none;">
+          <h2>Prediction Results <span class="pill" id="predMeta"></span></h2>
+          <div class="consensus" id="consensusBox"></div>
+          <div class="grid-2" id="predGrid">
+            <div class="pred-box">
+              <h3 id="title01">01 Cricket Analytics</h3>
+              <div class="big-tok" id="p01Token"></div>
+              <div class="kv"><span>Win Prob</span><strong id="p01Prob"></strong></div>
+              <div class="kv"><span>Detail / Conf</span><strong id="p01Conf"></strong></div>
+            </div>
+            <div class="pred-box" id="box02">
+              <h3>02 Pattern App ML</h3>
+              <div class="big-tok" id="p02Short"></div>
+              <div class="kv"><span>MASTER</span><strong id="p02Master"></strong></div>
+              <div class="kv"><span>TIME</span><strong id="p02Time"></strong></div>
+              <div class="kv"><span>WICKETS</span><strong id="p02Wickets"></strong></div>
+              <div class="kv"><span>MACRO</span><strong id="p02Macro"></strong></div>
+            </div>
+            <div class="pred-box">
+              <h3 id="title03">03 Pattern Predictor</h3>
+              <div class="big-tok" id="p03Main"></div>
+              <div class="kv"><span>EXACT_TWINS</span><strong id="p03Twins"></strong></div>
+              <div class="kv"><span>H2H</span><strong id="p03H2H"></strong></div>
+              <div class="kv"><span>SLOT_TOSS</span><strong id="p03Slot"></strong></div>
+              <div class="kv"><span>ROLE_SPLITS</span><strong id="p03Role"></strong></div>
+              <div class="kv"><span>ELO</span><strong id="p03Elo"></strong></div>
+              <div class="kv"><span>RECENT_FORM</span><strong id="p03Form"></strong></div>
+            </div>
+            <div class="pred-box" id="box04">
+              <h3>04 Sequence Neural Net</h3>
+              <div class="big-tok" id="p04Token"></div>
+              <div class="kv"><span>Win Prob</span><strong id="p04Prob"></strong></div>
+              <div class="kv"><span>Trained Matches</span><strong id="p04Count"></strong></div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <h3>Autonomous AI Betting Advisor (No Blind Bets)</h3>
+            <div class="grid-3" style="align-items:end;">
+              <div>
+                <label>Home Odds (Decimal)</label>
+                <input id="betHomeOdds" type="number" step="0.01" placeholder="1.85" />
+              </div>
+              <div>
+                <label>Away Odds (Decimal)</label>
+                <input id="betAwayOdds" type="number" step="0.01" placeholder="1.95" />
+              </div>
+              <div>
+                <button class="btn btn-primary" style="width:100%;" onclick="analyzeBet()">Analyze Smart Bet</button>
+              </div>
+            </div>
+
+            <div id="betAdviceBox" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div id="betDecision" style="font-size:17px;font-weight:700;"></div>
+                <div id="betStake" style="font-size:14px;font-weight:700;"></div>
+              </div>
+              <div id="betMetrics" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0;"></div>
+              <ul id="betReasons" style="margin:6px 0 0 18px;padding:0;font-size:12.5px;color:#cbd5e1;"></ul>
+
+              <div class="grid-3" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);align-items:end;">
+                <div>
+                  <label>Your Pick (AI vs Me)</label>
+                  <select id="userPickSide">
+                    <option value="HOME">HOME</option>
+                    <option value="AWAY">AWAY</option>
+                    <option value="SKIP">SKIP (No Bet)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Your Stake</label>
+                  <input id="userStake" type="number" value="500" />
+                </div>
+                <div>
+                  <button class="btn btn-green" style="width:100%;" onclick="lockDuel()">Lock In Duel</button>
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="sendApprovalEmail()">Send Email Alert &amp; Request Approval</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="emptyPredHint">
+          <h2>Ready to Predict</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px;">Select teams + toss on the left and click <strong>Predict (Preview)</strong> or <strong>Predict &amp; Save</strong>, or click <strong>Check IPL Toss</strong> above to fetch live Sportradar tosses.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ACCURACY & REPORT -->
+  <div id="tabAccuracy" class="tab-panel">
+    <div class="card">
+      <h2>Total &amp; Weekly Accuracy (Monday – Sunday)</h2>
+      <div class="acc-cards" id="accCards"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="weeklyHeader">
+              <th>Week (Mon – Sun)</th>
+              <th>01 CA</th>
+              <th>02 ML</th>
+              <th>03 Pattern</th>
+              <th>04 Seq</th>
+              <th>All 3 Agree</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">Accuracy Report <span class="pill" id="logDirBadge"></span></h2>
+        <button class="btn btn-secondary" onclick="copyReport()">Copy Report</button>
+      </div>
+      <pre class="report" id="reportBox"></pre>
+    </div>
+  </div>
+
+  <!-- TAB 3: AI VS ME -->
+  <div id="tabDuel" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">AI vs Me Scoreboard</h2>
+        <span class="pill" id="duelLeaderBadge">TIED</span>
+      </div>
+      <div class="grid-2" id="duelCards" style="margin-bottom:14px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Match ID</th>
+              <th>Fixture</th>
+              <th>AI Pick &amp; P/L</th>
+              <th>Your Pick &amp; P/L</th>
+              <th>Winner</th>
+            </tr>
+          </thead>
+          <tbody id="duelBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: EMAIL & ALERTS -->
+  <div id="tabEmail" class="tab-panel">
+    <div class="card">
+      <h2>Email Alerts &amp; Night/Busy Timeout Rules</h2>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div>
+          <label>Alert Recipient Email</label>
+          <input id="emRecipient" value="strungoutgamingshorts@gmail.com" />
+        </div>
+        <div>
+          <label>Sender Gmail</label>
+          <input id="emSender" placeholder="yourgmail@gmail.com" />
+        </div>
+        <div>
+          <label>Gmail App Password (16-char)</label>
+          <input id="emAppPw" type="password" placeholder="xxxx xxxx xxxx xxxx" />
+        </div>
+      </div>
+      <div class="grid-4" style="align-items:end;margin-bottom:14px;">
+        <div>
+          <label>If No Reply (Timeout Mode)</label>
+          <select id="emTimeoutMode">
+            <option value="AUTO_SKIP">Auto-Skip (Safest for 0030 Night)</option>
+            <option value="AUTO_APPROVE_STRONG_ONLY">Auto-Approve STRONG Only (Night Cap)</option>
+          </select>
+        </div>
+        <div>
+          <label>Timeout (Minutes)</label>
+          <input id="emTimeoutMin" type="number" value="10" />
+        </div>
+        <div>
+          <label>Night Auto Max Stake</label>
+          <input id="emNightCap" type="number" value="1000" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%;" onclick="saveEmailCfg()">Save Email Settings</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th>Decision</th><th>Status</th><th>Resolved By</th><th>Action</th></tr></thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let stateData = null;
+let lastPrediction = null;
+let lastAdvice = null;
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setStatus(msg) {
+  const el = document.getElementById('statusBar');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function pctClass(pct) {
+  if (pct >= 60) return 'good';
+  if (pct >= 50) return 'mid';
+  return 'bad';
+}
+
+function fmtBucket(b) {
+  if (!b || b.total === 0) return '<span style="color:var(--muted)">—</span>';
+  return `<span class="${pctClass(b.accuracy_pct)}">${b.accuracy_pct}%</span> <span style="color:var(--muted);font-size:11px;">(${b.correct}C/${b.incorrect}IC)</span>`;
+}
+
+function renderAccuracy(acc) {
+  const isInt = (acc.league === 'INT');
+  const s = acc.summary;
+  const items = isInt ? [
+    ['Markov Chain', s['01_cricket_analytics']],
+    ['Pattern Predictor', s['03_pattern_predictor_main']],
+    ['Both Agree', s['all_3_agree']],
+  ] : [
+    ['01 Cricket Analytics', s['01_cricket_analytics']],
+    ['02 Pattern ML', s['02_pattern_ml_master']],
+    ['03 Pattern Predictor', s['03_pattern_predictor_main']],
+    ['04 Seq Neural', s['04_lstm']],
+    ['All 3 Agree (01-03)', s['all_3_agree']],
+  ];
+  const cardsEl = document.getElementById('accCards');
+  cardsEl.innerHTML = items.map(([label, b]) => `
+    <div class="acc-card">
+      <div class="acc-label">${label}</div>
+      <div class="acc-pct ${pctClass(b.accuracy_pct)}">${b.accuracy_pct}%</div>
+      <div class="acc-sub">${b.correct}C / ${b.incorrect}IC (${b.total})</div>
+    </div>
+  `).join('');
+
+  document.getElementById('weeklyHeader').innerHTML = isInt
+    ? '<th>Week (Mon – Sun)</th><th>Markov Chain</th><th>Pattern Predictor</th><th>Both Agree</th>'
+    : '<th>Week (Mon – Sun)</th><th>01 CA</th><th>02 ML</th><th>03 Pattern</th><th>04 Seq</th><th>All 3 Agree</th>';
+
+  const f01 = acc.files['01'].weekly;
+  const f02 = acc.files['02'].weekly;
+  const f03 = acc.files['03'].weekly;
+  const f04 = acc.files['04'].weekly;
+  const agreeW = acc.all_3_agree_weekly;
+
+  const mapByWeek = {};
+  const addW = (list, key, col) => {
+    list.forEach(w => {
+      if (!mapByWeek[w.week_start]) mapByWeek[w.week_start] = { label: w.label, week_start: w.week_start };
+      mapByWeek[w.week_start][key] = col ? w.columns[col] : w;
+    });
+  };
+  addW(f01, 'w01', 'MAIN');
+  addW(f02, 'w02', 'MASTER');
+  addW(f03, 'w03', 'MAIN');
+  addW(f04, 'w04', 'MAIN');
+  addW(agreeW, 'wag', null);
+
+  const weeks = Object.values(mapByWeek).sort((a, b) => b.week_start.localeCompare(a.week_start));
+  document.getElementById('weeklyBody').innerHTML = weeks.map(w => isInt ? `
+    <tr>
+      <td><strong>${w.label}</strong></td>
+      <td>${fmtBucket(w.w01)}</td>
+      <td>${fmtBucket(w.w03)}</td>
+      <td>${fmtBucket(w.wag)}</td>
+    </tr>
+  ` : `
+    <tr>
+      <td><strong>${w.label}</strong></td>
+      <td>${fmtBucket(w.w01)}</td>
+      <td>${fmtBucket(w.w02)}</td>
+      <td>${fmtBucket(w.w03)}</td>
+      <td>${fmtBucket(w.w04)}</td>
+      <td>${fmtBucket(w.wag)}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="${isInt?4:6}" style="color:var(--muted)">No graded weeks found yet.</td></tr>`;
+}
+
+async function loadState() {
+  const league = document.getElementById('leagueSelect').value;
+  const isInt = (league === 'INT');
+  document.getElementById('title01').textContent = isInt ? 'Markov Chain (1st & 2nd Order)' : '01 Cricket Analytics';
+  document.getElementById('box02').style.display = isInt ? 'none' : 'block';
+  document.getElementById('box04').style.display = isInt ? 'none' : 'block';
+  document.getElementById('title03').textContent = isInt ? 'Pattern Predictor' : '03 Pattern Predictor';
+  document.getElementById('retrainBtn').style.display = isInt ? 'none' : 'inline-block';
+
+  const res = await fetch(`/api/state?league=${league}`);
+  stateData = await res.json();
+
+  const { info, accuracy, default_match_id, report_text, log_dir, duel_scoreboard, email_config, pending_approvals } = stateData;
+  document.getElementById('matchId').value = default_match_id;
+  if (log_dir) document.getElementById('logDirBadge').textContent = log_dir;
+  if (report_text) document.getElementById('reportBox').textContent = report_text;
+  if (duel_scoreboard) renderScoreboard(duel_scoreboard);
+  if (email_config) {
+    document.getElementById('emRecipient').value = email_config.recipient_email || '';
+    document.getElementById('emSender').value = email_config.sender_email || '';
+    document.getElementById('emTimeoutMode').value = email_config.timeout_mode || 'AUTO_SKIP';
+    document.getElementById('emTimeoutMin').value = email_config.timeout_minutes || 10;
+    document.getElementById('emNightCap').value = email_config.night_auto_max_stake || 1000;
+  }
+  if (pending_approvals) renderPending(pending_approvals);
+
+  const homeSel = document.getElementById('homeTeam');
+  const awaySel = document.getElementById('awayTeam');
+  homeSel.innerHTML = info.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+  awaySel.innerHTML = info.teams.map((t, i) => `<option value="${t}" ${i===1?'selected':''}>${t}</option>`).join('');
+
+  const timeSel = document.getElementById('timeSlot');
+  timeSel.innerHTML = info.timings.map(t => `<option value="${t}">${t}</option>`).join('');
+
+  const upRow = document.getElementById('upcomingRow');
+  const upSel = document.getElementById('upcomingSelect');
+  if (info.upcoming && info.upcoming.length > 0) {
+    upRow.style.display = 'block';
+    upSel.innerHTML = '<option value="">-- Select upcoming match --</option>' +
+      info.upcoming.map((m, idx) => `<option value="${idx}">${m.match_id} | ${m.fixture}</option>`).join('');
+  } else {
+    upRow.style.display = 'none';
+  }
+
+  renderAccuracy(accuracy);
+}
+
+function fillUpcoming() {
+  const idx = document.getElementById('upcomingSelect').value;
+  if (idx === '' || !stateData) return;
+  const m = stateData.info.upcoming[parseInt(idx)];
+  document.getElementById('matchId').value = m.match_id;
+  document.getElementById('homeTeam').value = m.home_team;
+  document.getElementById('awayTeam').value = m.away_team;
+  document.getElementById('timeSlot').value = m.time_str;
+}
+
+async function runPredict(saveLogs) {
+  const payload = {
+    league: document.getElementById('leagueSelect').value,
+    match_id: document.getElementById('matchId').value,
+    home_team: document.getElementById('homeTeam').value,
+    away_team: document.getElementById('awayTeam').value,
+    toss_winner_side: document.getElementById('tossSide').value,
+    toss_decision: document.getElementById('tossDecision').value,
+    time_str: document.getElementById('timeSlot').value,
+    save_logs: saveLogs,
+  };
+  setStatus(saveLogs ? 'Running predictors & saving logs...' : 'Running predictors...');
+  const res = await fetch('/api/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    setStatus('Error: ' + (data.error || 'Prediction failed'));
+    return;
+  }
+
+  const p = data.prediction;
+  lastPrediction = p;
+  document.getElementById('betAdviceBox').style.display = 'none';
+  document.getElementById('emptyPredHint').style.display = 'none';
+  document.getElementById('predCard').style.display = 'block';
+  document.getElementById('predMeta').textContent = `${p.match_id} • ${p.fixture}`;
+  document.getElementById('consensusBox').textContent = p.consensus;
+
+  document.getElementById('p01Token').textContent = p['01'].token;
+  document.getElementById('p01Prob').textContent = p['01'].win_prob + '%';
+  document.getElementById('p01Conf').textContent = p['01'].confidence;
+
+  document.getElementById('p02Short').textContent = `Consensus: ${p['02'].short}`;
+  document.getElementById('p02Master').textContent = `${p['02'].MASTER} (${p['02'].confidences.MASTER}%)`;
+  document.getElementById('p02Time').textContent = `${p['02'].TIME} (${p['02'].confidences.TIME}%)`;
+  document.getElementById('p02Wickets').textContent = `${p['02'].WICKETS} (${p['02'].confidences.WICKETS}%)`;
+  document.getElementById('p02Macro').textContent = `${p['02'].MACRO} (${p['02'].confidences.MACRO}%)`;
+
+  document.getElementById('p03Main').textContent = p['03'].MAIN;
+  document.getElementById('p03Twins').textContent = p['03'].EXACT_TWINS;
+  document.getElementById('p03H2H').textContent = p['03'].H2H;
+  document.getElementById('p03Slot').textContent = p['03'].SLOT_TOSS;
+  document.getElementById('p03Role').textContent = p['03'].ROLE_SPLITS;
+  document.getElementById('p03Elo').textContent = p['03'].ELO;
+  document.getElementById('p03Form').textContent = p['03'].RECENT_FORM;
+
+  if (p['04']) {
+    document.getElementById('box04').style.display = 'block';
+    document.getElementById('p04Token').textContent = p['04'].token;
+    document.getElementById('p04Prob').textContent = p['04'].win_prob + '%';
+    document.getElementById('p04Count').textContent = p['04'].trained_count;
+  } else {
+    document.getElementById('box04').style.display = 'none';
+  }
+
+  if (saveLogs && data.saved) {
+    const savedList = Object.entries(data.saved).map(([k, v]) => `${k}:${v ? 'Added' : 'Exists'}`).join(' | ');
+    setStatus('Saved -> ' + savedList);
+  } else {
+    setStatus('Preview ready.');
+  }
+  if (data.accuracy) renderAccuracy(data.accuracy);
+  if (data.report_text) document.getElementById('reportBox').textContent = data.report_text;
+}
+
+async function syncAndGrade() {
+  const league = document.getElementById('leagueSelect').value;
+  setStatus(`Syncing ${league} folders, Cricket Analytics DB, ML & grading logs...`);
+  const res = await fetch('/api/sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ league }),
+  });
+  const data = await res.json();
+  const s = data.sync;
+  setStatus(`Done! Folders: ${s.folder_files_updated ?? 0}, CA matches: ${s.ca_matches_inserted}, Linked: ${s.ca_predictions_linked}, Graded: ${s.log_rows_graded}.`);
+  if (data.accuracy) renderAccuracy(data.accuracy);
+  if (data.report_text) document.getElementById('reportBox').textContent = data.report_text;
+  if (data.duel_scoreboard) renderScoreboard(data.duel_scoreboard);
+}
+
+async function retrainML() {
+  const league = document.getElementById('leagueSelect').value;
+  setStatus(`Retraining ML models for ${league}...`);
+  const res = await fetch('/api/retrain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ league }),
+  });
+  const data = await res.json();
+  setStatus('ML retrained: ' + JSON.stringify(data.retrain));
+}
+
+async function checkSrlIpl() {
+  setStatus('Checking Sportradar for live IPL SRL toss...');
+  const res = await fetch('/api/check-srl-ipl', { method: 'POST' });
+  const d = await res.json();
+  setStatus(`Sportradar IPL checked (${d.ipl_events_found} events). New tosses: ${d.new_toss_detected}, Emails sent: ${d.emailed}.`);
+}
+
+function copyReport() {
+  const txt = document.getElementById('reportBox').textContent;
+  navigator.clipboard.writeText(txt);
+  setStatus('Accuracy report copied to clipboard!');
+}
+
+async function analyzeBet() {
+  if (!lastPrediction) { setStatus('Run a prediction first.'); return; }
+  const ho = parseFloat(document.getElementById('betHomeOdds').value);
+  const ao = parseFloat(document.getElementById('betAwayOdds').value);
+  if (!ho || !ao || ho <= 1 || ao <= 1) {
+    setStatus('Enter valid Home and Away decimal odds (> 1.00), e.g. 1.85 and 1.95.');
+    return;
+  }
+  const res = await fetch('/api/bet-advice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prediction: lastPrediction, home_odds: ho, away_odds: ao }),
+  });
+  const data = await res.json();
+  if (!res.ok) { setStatus('Bet Advisor Error: ' + (data.error || 'Failed')); return; }
+  const a = data.advice;
+  lastAdvice = a;
+  const box = document.getElementById('betAdviceBox');
+  box.style.display = 'block';
+  const decEl = document.getElementById('betDecision');
+  decEl.textContent = a.decision;
+  decEl.className = a.tier === 'STRONG' ? 'good' : (a.tier === 'MODERATE' ? 'mid' : 'bad');
+  document.getElementById('betStake').textContent =
+    a.tier === 'SKIP'
+      ? 'Stake: 0 (Do Not Bet)'
+      : `Stake: ${a.recommended_stake} (${a.recommended_stake_pct}%) • Profit: +${a.potential_profit}`;
+  document.getElementById('betMetrics').innerHTML = `
+    <span>Agree: <strong>${a.agreement}</strong></span>
+    <span>Model: <strong>${a.model_prob_pct}%</strong></span>
+    <span>Implied: <strong>${a.implied_prob_pct}%</strong></span>
+    <span>EV: <strong>${a.ev_pct >= 0 ? '+' : ''}${a.ev_pct}%</strong></span>
+    <span>Edge: <strong>${a.edge_pct >= 0 ? '+' : ''}${a.edge_pct}%</strong></span>
+  `;
+  document.getElementById('betReasons').innerHTML = a.reasons.map(r => `<li>${r}</li>`).join('');
+}
+
+function renderScoreboard(sb) {
+  document.getElementById('duelLeaderBadge').textContent = sb.leader;
+  const renderSide = (title, s) => {
+    const pnlCls = s.pnl > 0 ? 'good' : (s.pnl < 0 ? 'bad' : '');
+    return `
+      <div class="acc-card">
+        <div class="acc-label">${title} (Start: ${sb.starting_bankroll})</div>
+        <div class="acc-pct ${pnlCls}">${s.bankroll} <span style="font-size:13px;">(${s.pnl >= 0 ? '+' : ''}${s.pnl})</span></div>
+        <div class="acc-sub">Win: ${s.win_pct}% (${s.won}W-${s.lost}L, ${s.skipped} Skip) • ROI: ${s.roi_pct}%</div>
+      </div>
+    `;
+  };
+  document.getElementById('duelCards').innerHTML = renderSide('AI Advisor', sb.ai) + renderSide('YOU', sb.user);
+  document.getElementById('duelBody').innerHTML = sb.duels.map(d => {
+    const aiCls = d.ai_status === 'WON' ? 'good' : (d.ai_status === 'LOST' ? 'bad' : '');
+    const uCls = d.user_status === 'WON' ? 'good' : (d.user_status === 'LOST' ? 'bad' : '');
+    return `
+      <tr>
+        <td>${d.match_id}</td>
+        <td>${d.fixture}</td>
+        <td class="${aiCls}">${d.ai_side} (${d.ai_stake}) • ${d.ai_status} ${d.ai_pnl}</td>
+        <td class="${uCls}">${d.user_side} (${d.user_stake}) • ${d.user_status} ${d.user_pnl}</td>
+        <td>${d.actual_winner || 'PENDING'}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" style="color:var(--muted)">No AI vs Me duels locked in yet.</td></tr>';
+}
+
+async function lockDuel() {
+  if (!lastPrediction || !lastAdvice) { setStatus('Click Analyze Smart Bet first.'); return; }
+  const res = await fetch('/api/duel/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      league: lastPrediction.league,
+      match_id: lastPrediction.match_id,
+      fixture: lastPrediction.fixture,
+      home_odds: parseFloat(document.getElementById('betHomeOdds').value),
+      away_odds: parseFloat(document.getElementById('betAwayOdds').value),
+      ai_advice: lastAdvice,
+      user_side: document.getElementById('userPickSide').value,
+      user_stake: parseFloat(document.getElementById('userStake').value) || 0,
+    }),
+  });
+  const d = await res.json();
+  if (!res.ok) { setStatus('Duel Error: ' + (d.error || 'Failed')); return; }
+  renderScoreboard(d.duel_scoreboard);
+  setStatus(d.created ? 'AI vs Me duel locked in!' : 'Duel already locked for this match.');
+}
+
+function renderPending(items) {
+  document.getElementById('pendingBody').innerHTML = items.map(it => `
+    <tr>
+      <td>${it.match_id} (${it.fixture})</td>
+      <td>${it.advice.decision} (${it.advice.recommended_stake})</td>
+      <td><strong>${it.status}</strong></td>
+      <td>${it.resolved_by || 'WAITING'}</td>
+      <td>${it.status === 'PENDING'
+        ? `<button class="btn btn-green" style="padding:4px 8px;min-height:28px;font-size:11px;" onclick="resolvePending('${it.token}','APPROVE')">Approve</button> <button class="btn btn-secondary" style="padding:4px 8px;min-height:28px;font-size:11px;" onclick="resolvePending('${it.token}','SKIP')">Skip</button>`
+        : '—'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="color:var(--muted)">No pending email approvals.</td></tr>';
+}
+
+async function saveEmailCfg() {
+  const payload = {
+    recipient_email: document.getElementById('emRecipient').value,
+    sender_email: document.getElementById('emSender').value,
+    timeout_mode: document.getElementById('emTimeoutMode').value,
+    timeout_minutes: parseInt(document.getElementById('emTimeoutMin').value) || 10,
+    night_auto_max_stake: parseFloat(document.getElementById('emNightCap').value) || 1000,
+  };
+  const pw = document.getElementById('emAppPw').value.trim();
+  if (pw) payload.gmail_app_password = pw;
+  await fetch('/api/email-config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  setStatus('Email & timeout settings saved!');
+}
+
+async function sendApprovalEmail() {
+  if (!lastPrediction || !lastAdvice) { setStatus('Run Analyze Smart Bet first.'); return; }
+  const res = await fetch('/api/bet-request-approval', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      prediction: lastPrediction,
+      advice: lastAdvice,
+      home_odds: parseFloat(document.getElementById('betHomeOdds').value),
+      away_odds: parseFloat(document.getElementById('betAwayOdds').value),
+    })
+  });
+  const d = await res.json();
+  if (d.pending_approvals) renderPending(d.pending_approvals);
+  if (d.email && d.email.sent) setStatus('Approval email sent to ' + d.email.recipient + '!');
+  else setStatus('Pending approval created (Email not sent: ' + (d.email ? d.email.reason : 'check settings') + ')');
+}
+
+async function resolvePending(token, action) {
+  const res = await fetch('/api/bet-approve', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ token, action })
+  });
+  const d = await res.json();
+  if (d.pending_approvals) renderPending(d.pending_approvals);
+}
+
+loadState();
+</script>
+</body>
+</html>
